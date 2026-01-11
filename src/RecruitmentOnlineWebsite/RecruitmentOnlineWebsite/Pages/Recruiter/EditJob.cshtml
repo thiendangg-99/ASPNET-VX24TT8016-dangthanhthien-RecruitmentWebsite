@@ -1,0 +1,137 @@
+@page "{id:int}"
+@model RecruitmentOnlineWebsite.Pages.Recruiter.EditJobModel
+@{
+    ViewData["Title"] = "Chỉnh sửa tin tuyển dụng";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            @if (Model.Job == null)
+            {
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-circle"></i> Không tìm thấy tin tuyển dụng này!
+                </div>
+                <a asp-page="/Recruiter/Jobs" class="btn btn-green">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                </a>
+            }
+            else
+            {
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-edit"></i> Chỉnh sửa tin tuyển dụng
+                        </h2>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                    {
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-circle"></i> @Model.ErrorMessage
+                        </div>
+                    }
+
+                    <form method="post">
+                        <input type="hidden" asp-for="JobId" value="@Model.Job.Id" />
+                        
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="form-group">
+                                    <label class="form-label" for="Title">
+                                        <i class="fas fa-briefcase"></i> Tiêu đề công việc *
+                                    </label>
+                                    <input type="text" class="form-control" id="Title" asp-for="Title" 
+                                           value="@Model.Job.Title" required />
+                                    <span asp-validation-for="Title" class="text-danger"></span>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label class="form-label" for="Level">
+                                        <i class="fas fa-layer-group"></i> Cấp độ *
+                                    </label>
+                                    <select class="form-control" id="Level" asp-for="Level" required>
+                                        <option value="Intern" selected="@(Model.Job.Level == "Intern")">Intern</option>
+                                        <option value="Fresher" selected="@(Model.Job.Level == "Fresher")">Fresher</option>
+                                        <option value="Junior" selected="@(Model.Job.Level == "Junior")">Junior</option>
+                                        <option value="Mid" selected="@(Model.Job.Level == "Mid")">Mid-Level</option>
+                                        <option value="Senior" selected="@(Model.Job.Level == "Senior")">Senior</option>
+                                        <option value="Lead" selected="@(Model.Job.Level == "Lead")">Lead/Manager</option>
+                                    </select>
+                                    <span asp-validation-for="Level" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="Description">
+                                <i class="fas fa-align-left"></i> Mô tả công việc *
+                            </label>
+                            <textarea class="form-control" id="Description" asp-for="Description" 
+                                      rows="8" required>@Model.Job.Description</textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="Requirements">
+                                <i class="fas fa-clipboard-check"></i> Yêu cầu công việc *
+                            </label>
+                            <textarea class="form-control" id="Requirements" asp-for="Requirements" 
+                                      rows="8" required>@Model.Job.Requirements</textarea>
+                            <span asp-validation-for="Requirements" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label" for="Salary">
+                                        <i class="fas fa-dollar-sign"></i> Mức lương *
+                                    </label>
+                                    <input type="text" class="form-control" id="Salary" asp-for="Salary" 
+                                           value="@Model.Job.Salary" required />
+                                    <span asp-validation-for="Salary" class="text-danger"></span>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label" for="Location">
+                                        <i class="fas fa-map-marker-alt"></i> Địa điểm làm việc *
+                                    </label>
+                                    <input type="text" class="form-control" id="Location" asp-for="Location" 
+                                           value="@Model.Job.Location" required />
+                                    <span asp-validation-for="Location" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="Deadline">
+                                <i class="fas fa-calendar-alt"></i> Hạn nộp hồ sơ *
+                            </label>
+                            <input type="date" class="form-control" id="Deadline" asp-for="Deadline" 
+                                   value="@Model.Job.Deadline.ToString("yyyy-MM-dd")"
+                                   min="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+                            <span asp-validation-for="Deadline" class="text-danger"></span>
+                        </div>
+
+                        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                            <button type="submit" class="btn btn-green">
+                                <i class="fas fa-save"></i> Lưu thay đổi
+                            </button>
+                            <a asp-page="/Recruiter/Jobs" class="btn btn-white">
+                                <i class="fas fa-times"></i> Hủy
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,132 @@
+@page "{id:int}"
+@model RecruitmentOnlineWebsite.Pages.Employee.ApplyJobModel
+@{
+    ViewData["Title"] = "Ứng tuyển";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            @if (Model.Job == null)
+            {
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-circle"></i> Không tìm thấy công việc này!
+                </div>
+            }
+            else if (Model.HasApplied)
+            {
+                <div class="alert alert-warning">
+                    <i class="fas fa-info-circle"></i> Bạn đã ứng tuyển vào công việc này rồi!
+                </div>
+                <a asp-page="/JobDetail" asp-route-id="@Model.Job.Id" class="btn btn-green">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                </a>
+            }
+            else if (Model.Job.Deadline < DateTime.UtcNow)
+            {
+                <div class="alert alert-danger">
+                    <i class="fas fa-clock"></i> Công việc này đã hết hạn nộp hồ sơ!
+                </div>
+                <a asp-page="/JobDetail" asp-route-id="@Model.Job.Id" class="btn btn-green">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                </a>
+            }
+            else
+            {
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-paper-plane"></i> Ứng tuyển vào vị trí
+                        </h2>
+                    </div>
+
+                    <!-- Job Info Summary -->
+                    <div style="background: var(--bg-light); padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+                        <h3 style="color: var(--primary-color); margin-bottom: 0.5rem;">@Model.Job.Title</h3>
+                        <div class="company-name" style="margin-bottom: 1rem;">
+                            <i class="fas fa-building"></i> @Model.Job.CompanyName
+                        </div>
+                        <div class="job-meta">
+                            <div class="meta-item">
+                                <i class="fas fa-map-marker-alt"></i> @Model.Job.Location
+                            </div>
+                            <div class="meta-item">
+                                <i class="fas fa-dollar-sign"></i> @Model.Job.Salary
+                            </div>
+                            <div class="meta-item">
+                                <i class="fas fa-calendar-alt"></i> Hạn: @Model.Job.Deadline.ToString("dd/MM/yyyy")
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                    {
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-circle"></i> @Model.ErrorMessage
+                        </div>
+                    }
+
+                    @if (!Model.UserCVs.Any())
+                    {
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i> 
+                            Bạn chưa có CV nào. Vui lòng upload CV trước khi ứng tuyển.
+                        </div>
+                        <a asp-page="/Employee/UploadCV" class="btn btn-green">
+                            <i class="fas fa-upload"></i> Upload CV ngay
+                        </a>
+                    }
+                    else
+                    {
+                        <form method="post">
+                            <input type="hidden" asp-for="JobPostingId" value="@Model.Job.Id" />
+
+                            <div class="form-group">
+                                <label class="form-label" for="CVId">
+                                    <i class="fas fa-file-pdf"></i> Chọn CV để ứng tuyển *
+                                </label>
+                                <select class="form-control" id="CVId" asp-for="CVId" required>
+                                    <option value="">-- Chọn CV --</option>
+                                    @foreach (var cv in Model.UserCVs)
+                                    {
+                                        <option value="@cv.Id">@cv.Name (@cv.CreatedAt.ToString("dd/MM/yyyy"))</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="CVId" class="text-danger"></span>
+                                <small style="color: var(--text-light); display: block; margin-top: 0.5rem;">
+                                    Chưa có CV phù hợp? <a asp-page="/Employee/UploadCV" style="color: var(--primary-color); font-weight: 600;">Upload CV mới</a>
+                                </small>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="CoverLetter">
+                                    <i class="fas fa-envelope"></i> Cover Letter *
+                                </label>
+                                <textarea class="form-control" id="CoverLetter" asp-for="CoverLetter" 
+                                          rows="10" required
+                                          placeholder="Viết thư giới thiệu về bản thân và lý do bạn phù hợp với vị trí này..."></textarea>
+                                <span asp-validation-for="CoverLetter" class="text-danger"></span>
+                                <small style="color: var(--text-light); display: block; margin-top: 0.5rem;">
+                                    <i class="fas fa-lightbulb"></i> Gợi ý: Giới thiệu ngắn gọn về bản thân, kinh nghiệm làm việc, và lý do bạn muốn ứng tuyển vào vị trí này.
+                                </small>
+                            </div>
+
+                            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                                <button type="submit" class="btn btn-green">
+                                    <i class="fas fa-paper-plane"></i> Gửi hồ sơ ứng tuyển
+                                </button>
+                                <a asp-page="/JobDetail" asp-route-id="@Model.Job.Id" class="btn btn-white">
+                                    <i class="fas fa-times"></i> Hủy
+                                </a>
+                            </div>
+                        </form>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,151 @@
+@page
+@model RecruitmentOnlineWebsite.Pages.RegisterRecruiterModel
+@{
+    ViewData["Title"] = "Đăng ký nhà tuyển dụng";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title text-center">
+                        <i class="fas fa-building"></i> Đăng ký tài khoản nhà tuyển dụng
+                    </h2>
+                </div>
+                
+                @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                {
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-circle"></i> @Model.ErrorMessage
+                    </div>
+                }
+
+                <form method="post" enctype="multipart/form-data">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h4 class="mb-3"><i class="fas fa-user"></i> Thông tin tài khoản</h4>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="Email">Email <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control" id="Email" asp-for="Email" required />
+                                <span asp-validation-for="Email" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Password">Mật khẩu <span class="text-danger">*</span></label>
+                                <input type="password" class="form-control" id="Password" asp-for="Password" required />
+                                <small class="form-text text-muted">Tối thiểu 6 ký tự</small>
+                                <span asp-validation-for="Password" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="ConfirmPassword">Xác nhận mật khẩu <span class="text-danger">*</span></label>
+                                <input type="password" class="form-control" id="ConfirmPassword" asp-for="ConfirmPassword" required />
+                                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="FullName">Họ và tên người liên hệ <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="FullName" asp-for="FullName" required />
+                                <span asp-validation-for="FullName" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="PhoneNumber">Số điện thoại <span class="text-danger">*</span></label>
+                                <input type="tel" class="form-control" id="PhoneNumber" asp-for="PhoneNumber" required />
+                                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <h4 class="mb-3"><i class="fas fa-building"></i> Thông tin công ty</h4>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="CompanyName">Tên công ty <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="CompanyName" asp-for="CompanyName" required />
+                                <span asp-validation-for="CompanyName" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="CompanyDescription">Mô tả công ty <span class="text-danger">*</span></label>
+                                <textarea class="form-control" id="CompanyDescription" asp-for="CompanyDescription" rows="3" required></textarea>
+                                <span asp-validation-for="CompanyDescription" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="CompanyAddress">Địa chỉ công ty <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="CompanyAddress" asp-for="CompanyAddress" required />
+                                <span asp-validation-for="CompanyAddress" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="CompanyWebsite">Website công ty</label>
+                                <input type="url" class="form-control" id="CompanyWebsite" asp-for="CompanyWebsite" placeholder="https://example.com" />
+                                <span asp-validation-for="CompanyWebsite" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="EmployeeCount">Quy mô nhân sự</label>
+                                <select class="form-control" id="EmployeeCount" asp-for="EmployeeCount">
+                                    <option value="">-- Chọn quy mô --</option>
+                                    <option value="1-10">1-10 nhân viên</option>
+                                    <option value="11-50">11-50 nhân viên</option>
+                                    <option value="51-100">51-100 nhân viên</option>
+                                    <option value="101-200">101-200 nhân viên</option>
+                                    <option value="201-500">201-500 nhân viên</option>
+                                    <option value="500+">Trên 500 nhân viên</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="LogoFile">Logo công ty</label>
+                                <input type="file" class="form-control" id="LogoFile" asp-for="LogoFile" accept="image/jpeg,image/png,image/jpg" />
+                                <small class="form-text text-muted">Chấp nhận JPG, PNG. Tối đa 2MB.</small>
+                                <span asp-validation-for="LogoFile" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Chuyên môn của công ty <span class="text-danger">*</span></label>
+                                <div style="max-height: 200px; overflow-y: auto; border: 1px solid #ced4da; border-radius: 0.25rem; padding: 10px;">
+                                    @if (Model.AllMajors != null && Model.AllMajors.Any())
+                                    {
+                                        @foreach (var major in Model.AllMajors)
+                                        {
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="SelectedMajorIds" value="@major.Id" id="major_@major.Id" />
+                                                <label class="form-check-label" for="major_@major.Id">
+                                                    @major.Name
+                                                </label>
+                                            </div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <p class="text-muted">Không có chuyên môn nào</p>
+                                    }
+                                </div>
+                                <small class="form-text text-muted">Chọn ít nhất 1 chuyên môn</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <button type="submit" class="btn btn-green w-100">
+                            <i class="fas fa-building"></i> Đăng ký tài khoản nhà tuyển dụng
+                        </button>
+                    </div>
+                </form>
+
+                <div style="text-align: center; margin-top: 1.5rem;">
+                    <p>Bạn là người tìm việc? <a asp-page="/Register" style="color: var(--primary-color); font-weight: 600;">Đăng ký tại đây</a></p>
+                    <p>Đã có tài khoản? <a asp-page="/Login" style="color: var(--primary-color); font-weight: 600;">Đăng nhập ngay</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

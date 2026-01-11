@@ -1,0 +1,100 @@
+@page
+@model RecruitmentOnlineWebsite.Pages.Admin.UsersModel
+@{
+    ViewData["Title"] = "Quản lý tài khoản";
+}
+
+<div class="container">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="fas fa-users"></i> Quản lý tài khoản người dùng
+            </h2>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+            </div>
+        }
+
+        <!-- Filter by Role -->
+        <div class="filter-bar">
+            <form method="get">
+                <div style="display: flex; gap: 1rem; align-items: end;">
+                    <div class="form-group" style="margin: 0; flex: 1;">
+                        <label class="form-label">Lọc theo role</label>
+                        <select class="form-control" name="role">
+                            <option value="">-- Tất cả --</option>
+                            <option value="Admin" selected="@(Model.SelectedRole == "Admin")">Admin</option>
+                            <option value="Recruiter" selected="@(Model.SelectedRole == "Recruiter")">Recruiter</option>
+                            <option value="Employee" selected="@(Model.SelectedRole == "Employee")">Employee</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-green">
+                        <i class="fas fa-filter"></i> Lọc
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        @if (!Model.Users.Any())
+        {
+            <div style="text-align: center; padding: 2rem; color: var(--text-light);">
+                Không có người dùng nào
+            </div>
+        }
+        else
+        {
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Email</th>
+                            <th>Họ tên</th>
+                            <th>Số điện thoại</th>
+                            <th>Role</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model.Users)
+                        {
+                            <tr>
+                                <td>@user.Email</td>
+                                <td>@user.FullName</td>
+                                <td>@user.PhoneNumber</td>
+                                <td>
+                                    <span class="badge badge-info">@user.Role</span>
+                                </td>
+                                <td>
+                                    @if (user.IsActive)
+                                    {
+                                        <span class="badge badge-success">Hoạt động</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-danger">Đã khóa</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (user.Role != "Admin")
+                                    {
+                                        <a asp-page-handler="ToggleStatus" asp-route-id="@user.Id" 
+                                           class="btn @(user.IsActive ? "btn-danger" : "btn-green")" 
+                                           style="margin-right: 0.5rem;">
+                                            <i class="fas fa-@(user.IsActive ? "ban" : "check")"></i>
+                                            @(user.IsActive ? "Khóa" : "Mở khóa")
+                                        </a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

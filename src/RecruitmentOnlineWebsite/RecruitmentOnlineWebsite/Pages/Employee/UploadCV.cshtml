@@ -1,0 +1,79 @@
+@page
+@model RecruitmentOnlineWebsite.Pages.Employee.UploadCVModel
+@{
+    ViewData["Title"] = "Upload CV";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-upload"></i> Upload CV mới
+                    </h2>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                {
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-circle"></i> @Model.ErrorMessage
+                    </div>
+                }
+
+                <form method="post" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label class="form-label" for="Name">
+                            <i class="fas fa-tag"></i> Tên CV *
+                        </label>
+                        <input type="text" class="form-control" id="Name" asp-for="Name" 
+                               placeholder="VD: CV_Developer_2024" required />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                        <small style="color: var(--text-light); display: block; margin-top: 0.5rem;">
+                            <i class="fas fa-info-circle"></i> Đặt tên dễ nhớ để dễ quản lý CV của bạn
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="CVFile">
+                            <i class="fas fa-file-pdf"></i> File CV (PDF) *
+                        </label>
+                        <input type="file" class="form-control" id="CVFile" asp-for="CVFile" 
+                               accept=".pdf" required />
+                        <span asp-validation-for="CVFile" class="text-danger"></span>
+                        <small style="color: var(--text-light); display: block; margin-top: 0.5rem;">
+                            <i class="fas fa-info-circle"></i> Chỉ chấp nhận file PDF, tối đa 5MB
+                        </small>
+                    </div>
+
+                    <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                        <button type="submit" class="btn btn-green">
+                            <i class="fas fa-upload"></i> Upload CV
+                        </button>
+                        <a asp-page="/Employee/MyCVs" class="btn btn-white">
+                            <i class="fas fa-times"></i> Hủy
+                        </a>
+                    </div>
+                </form>
+
+                <!-- Upload Guidelines -->
+                <div style="background: var(--bg-light); padding: 1.5rem; border-radius: 8px; margin-top: 2rem;">
+                    <h4 style="color: var(--primary-color); margin-bottom: 1rem;">
+                        <i class="fas fa-lightbulb"></i> Lưu ý khi upload CV
+                    </h4>
+                    <ul style="color: var(--text-light); line-height: 2;">
+                        <li>File CV phải ở định dạng PDF</li>
+                        <li>Kích thước file tối đa: 5MB</li>
+                        <li>Đảm bảo thông tin trong CV chính xác và cập nhật</li>
+                        <li>Đặt tên CV rõ ràng để dễ quản lý khi có nhiều CV</li>
+                        <li>Bạn có thể upload nhiều CV khác nhau cho các vị trí khác nhau</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

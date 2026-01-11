@@ -1,0 +1,235 @@
+@page
+@using System.Text.Json
+@model RecruitmentOnlineWebsite.Pages.Admin.DashboardModel
+@{
+    ViewData["Title"] = "Bảng điều khiển";
+    var applicationStats = Model.Stats.ApplicationsByMonth;
+    var jobStats = Model.Stats.JobPostingsByMonth;
+}
+
+<section class="admin-content">
+    <div class="admin-header-grid">
+        <div>
+            <h2>Xin chào, Admin 👋</h2>
+            <small>Báo cáo tháng @Model.SelectedMonth/@Model.SelectedYear</small>
+        </div>
+        <div>
+            <small>Thời gian hệ thống</small>
+            <div style="font-weight: 600; font-size: 1.1rem;">
+                @DateTime.UtcNow.ToString("dd MMM yyyy - HH:mm") UTC
+            </div>
+        </div>
+        <div>
+            <small>Tình trạng dữ liệu</small>
+            <div class="status-pill total">Đã đồng bộ</div>
+        </div>
+    </div>
+
+    <div class="metric-grid" style="margin-bottom: 1.5rem;">
+        <div class="metric-card">
+            <div class="metric-label">Người dùng</div>
+            <div class="metric-value">@Model.Stats.TotalUsers</div>
+            <small>Hoạt động trong hệ thống</small>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">Công ty</div>
+            <div class="metric-value">@Model.Stats.TotalCompanies</div>
+            <small>Đối tác tuyển dụng</small>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">Tin tuyển dụng</div>
+            <div class="metric-value">@Model.Stats.TotalJobPostings</div>
+            <small>Đang theo dõi</small>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">Hồ sơ ứng tuyển</div>
+            <div class="metric-value">@Model.Stats.TotalApplications</div>
+            <small>Trong tháng</small>
+        </div>
+    </div>
+
+    <div class="admin-content-card">
+        <header class="admin-filter-group" style="justify-content: space-between;">
+            <div>
+                <h3 style="margin-bottom: 0.25rem;">Bộ lọc thống kê</h3>
+                <p class="topbar-meta">Chọn khoảng thời gian để xem các chỉ số chi tiết</p>
+            </div>
+            <div class="filter-chips">
+                <span class="filter-chip active">Tháng hiện tại</span>
+                <span class="filter-chip">Quý gần nhất</span>
+                <span class="filter-chip">12 tháng</span>
+            </div>
+        </header>
+        <form method="get" class="inline-form">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Tháng</label>
+                <select class="form-control" name="month">
+                    @for (int i = 1; i <= 12; i++)
+                    {
+                        <option value="@i" selected="@(i == Model.SelectedMonth)">Tháng @i</option>
+                    }
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Năm</label>
+                <select class="form-control" name="year">
+                    @for (int i = 2024; i <= 2030; i++)
+                    {
+                        <option value="@i" selected="@(i == Model.SelectedYear)">Năm @i</option>
+                    }
+                </select>
+            </div>
+            <button type="submit" class="btn btn-green" style="height: 42px;">
+                <i class="fas fa-rotate"></i> Áp dụng
+            </button>
+        </form>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="dashboard-panel">
+            <header>
+                <div>
+                    <h3 style="margin: 0;">Hồ sơ ứng tuyển</h3>
+                    <small>Chi tiết trạng thái tháng @Model.SelectedMonth/@Model.SelectedYear</small>
+                </div>
+                <span class="status-pill reviewing">Realtime</span>
+            </header>
+            <div class="chart-wrapper">
+                <canvas id="applicationsChart"></canvas>
+            </div>
+            <div class="chart-legend" style="margin-top: 1rem;">
+                @foreach (var stat in applicationStats)
+                {
+                    var cssClass = stat.Key.ToLowerInvariant();
+                    <span>
+                        <span class="legend-dot" style="background: var(--accent);"></span>
+                        @stat.Key: <strong>@stat.Value</strong>
+                    </span>
+                }
+            </div>
+        </div>
+        <div class="dashboard-panel">
+            <header>
+                <div>
+                    <h3 style="margin: 0;">Tin tuyển dụng</h3>
+                    <small>Hoạt động đăng tuyển trong tháng</small>
+                </div>
+                <span class="status-pill active">Theo dõi</span>
+            </header>
+            <div class="chart-wrapper">
+                <canvas id="jobsChart"></canvas>
+            </div>
+            <ul class="list-unstyled" style="margin-top: 1rem;">
+                @foreach (var stat in jobStats)
+                {
+                    <li>
+                        <strong>@stat.Key</strong>
+                        <span class="pill-muted">@stat.Value mục</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <div class="dashboard-grid" style="margin-top: 1.5rem;">
+        <div class="dashboard-panel">
+            <header>
+                <div>
+                    <h3 style="margin: 0;">Chi tiết trạng thái hồ sơ</h3>
+                    <small>Theo dõi nhanh từng trạng thái</small>
+                </div>
+            </header>
+            <div class="status-grid">
+                @foreach (var stat in applicationStats)
+                {
+                    var cssClass = stat.Key.ToLowerInvariant();
+                    <div class="admin-content-card" style="padding: 1.25rem; margin-bottom: 0; box-shadow: none; border: 1px solid #e2e8f0;">
+                        <div class="status-pill @cssClass" style="margin-bottom: 0.5rem;">@stat.Key</div>
+                        <div style="font-size: 2.1rem; font-weight: 700;">@stat.Value</div>
+                        <small>Tỷ lệ @(Model.Stats.TotalApplications == 0 ? 0 : Math.Round((double)stat.Value / Model.Stats.TotalApplications * 100, 1))%</small>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="dashboard-panel">
+            <header>
+                <div>
+                    <h3 style="margin: 0;">Ghi chú nhanh</h3>
+                    <small>Dữ liệu giả lập hỗ trợ ra quyết định</small>
+                </div>
+            </header>
+            <ul class="list-unstyled">
+                <li>
+                    <span>Nhà tuyển dụng hoạt động</span>
+                    <span class="pill-muted">32 team</span>
+                </li>
+                <li>
+                    <span>Tỷ lệ phản hồi <small>(SLA)</small></span>
+                    <span class="pill-muted">26 giờ</span>
+                </li>
+                <li>
+                    <span>Ứng viên mới / ngày</span>
+                    <span class="pill-muted">18 người</span>
+                </li>
+                <li>
+                    <span>Ngành có nhu cầu cao</span>
+                    <span class="pill-muted">AI / Data</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const applicationStats = @Html.Raw(JsonSerializer.Serialize(applicationStats));
+            const jobStats = @Html.Raw(JsonSerializer.Serialize(jobStats));
+
+            const applicationCtx = document.getElementById('applicationsChart');
+            if (applicationCtx && window.Chart) {
+                new Chart(applicationCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(applicationStats),
+                        datasets: [{
+                            label: 'Hồ sơ',
+                            data: Object.values(applicationStats),
+                            backgroundColor: ['#0ea5e9', '#fbbf24', '#6366f1', '#22c55e', '#f87171'],
+                            borderRadius: 12,
+                            maxBarThickness: 32
+                        }]
+                    },
+                    options: {
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: { beginAtZero: true }
+                        }
+                    }
+                });
+            }
+
+            const jobCtx = document.getElementById('jobsChart');
+            if (jobCtx && window.Chart) {
+                new Chart(jobCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(jobStats),
+                        datasets: [{
+                            data: Object.values(jobStats),
+                            backgroundColor: ['#38bdf8', '#16a34a', '#f97316'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        plugins: {
+                            legend: { position: 'bottom' }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+}

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - JobHub - Tuyển Dụng Trực Tuyến</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <a class="navbar-brand" asp-page="/Index">
+                    <i class="fas fa-briefcase"></i> JobHub
+                </a>
+                <div class="navbar-menu">
+                    <a class="nav-link" asp-page="/Recruiter/Jobs">
+                        <i class="fas fa-briefcase"></i> Tin tuyển dụng
+                    </a>
+                    <a class="nav-link" asp-page="/Recruiter/Applications">
+                        <i class="fas fa-file-alt"></i> Hồ sơ ứng tuyển
+                    </a>
+                    <a class="nav-link" asp-page="/Recruiter/Company">
+                        <i class="fas fa-building"></i> Công ty
+                    </a>
+                    <a class="nav-link" asp-page="/Profile">
+                        <i class="fas fa-user"></i> @User.Identity.Name
+                    </a>
+                    <a class="nav-link btn-logout" asp-page="/Logout">
+                        <i class="fas fa-sign-out-alt"></i> Đăng xuất
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
+    
+    <main class="main-content">
+        @RenderBody()
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 JobHub - Recruitment Online Website. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
