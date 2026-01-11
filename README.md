@@ -1,202 +1,210 @@
-# LaptopShopWeb - E-commerce Website
+# Recruitment Online Website
 
-## 📋 Mô tả Project
+## Tổng quan dự án
 
-Website bán laptop với đầy đủ tính năng quản lý sản phẩm, giỏ hàng, đặt hàng và quản trị hệ thống. Xây dựng bằng ASP.NET Core 9.0 với kiến trúc phân lớp (Layered Architecture).
+Website tuyển dụng việc làm trực tuyến được xây dựng với ASP.NET Core 9.0, Razor Pages, Entity Framework Core và PostgreSQL.
 
-**Sinh viên**: Trần Thị Hằng - Lớp VX23TTK13
+## Cấu trúc dự án (3-Layer Architecture)
 
-## 🛠️ Công nghệ
+- **RecruitmentOnlineWebsite.Entity**: Chứa các entity classes (User, Company, JobPosting, CV, Application, Major)
+- **RecruitmentOnlineWebsite.DAL**: Data Access Layer với Generic Repository, Unit of Work pattern
+- **RecruitmentOnlineWebsite.BLL**: Business Logic Layer với DTOs và Services
+- **RecruitmentOnlineWebsite**: Web layer với Razor Pages
 
-- **Backend**: ASP.NET Core 9.0, Entity Framework Core 9.0
-- **Database**: PostgreSQL 15
-- **Frontend**: Razor Pages, Bootstrap 5
-- **Authentication**: Cookie-based với BCrypt
-- **Container**: Docker & Docker Compose
+## Công nghệ sử dụng
 
-## ✨ Tính năng
+- ASP.NET Core 9.0
+- Entity Framework Core với Code First
+- PostgreSQL Database
+- Razor Pages
+- Cookie Authentication
+- BCrypt cho mật khẩu
+- Bootstrap Icons / Font Awesome
 
-### Khách hàng
-
-- Xem danh sách sản phẩm, tìm kiếm, lọc theo danh mục
-- Xem chi tiết sản phẩm với variants (CPU, RAM, Storage)
-- Thêm vào giỏ hàng, cập nhật số lượng
-- Đặt hàng với thông tin giao hàng
-- Xem lịch sử đơn hàng
-- Quản lý tài khoản, đổi mật khẩu
-
-### Quản trị viên
-
-- Dashboard với thống kê tổng quan
-- Quản lý danh mục: CRUD operations
-- Quản lý sản phẩm: CRUD operations với filter/search
-- Quản lý người dùng: phân quyền, kích hoạt/vô hiệu hóa
-- Quản lý đơn hàng: cập nhật trạng thái theo workflow
-- Xem chi tiết đơn hàng
-
-## � Hướng dẫn chạy Project
-
-### Yêu cầu
-
-- .NET 9.0 SDK ([Download](https://dotnet.microsoft.com/download/dotnet/9.0))
-- Docker Desktop ([Download](https://www.docker.com/products/docker-desktop))
-
-### Bước 1: Clone repository
-
-```bash
-git clone https://github.com/hang571589-web/ASPNET-VX23TTK13-tranthihang-LaptopShopWeb.git
-cd ASPNET-VX23TTK13-tranthihang-LaptopShopWeb
-```
-
-### Bước 2: Khởi động PostgreSQL với Docker
-
-```bash
-cd docker
-docker-compose up -d
-```
-
-Chờ 5-10 giây để PostgreSQL khởi động hoàn toàn.
-
-### Bước 3: Update Database (chạy migrations)
-
-```bash
-cd ../src/LaptopShopWeb/LaptopShopWeb
-dotnet ef database update --project ../LaptopShopWeb.DAL
-```
-
-Lệnh này sẽ:
-
-- Tạo 9 tables trong database
-- Seed dữ liệu mẫu: 5 categories, 7 products, 1 admin user
-
-### Bước 4: Trust HTTPS certificate
-
-```bash
-dotnet dev-certs https --trust
-```
-
-### Bước 5: Chạy ứng dụng với HTTPS
-
-```bash
-dotnet watch run --launch-profile https
-```
-
-### Bước 6: Truy cập ứng dụng
-
-- **HTTPS**: https://localhost:7253
-- **HTTP**: http://localhost:5277
-
-## 👤 Tài khoản mẫu
+## Tính năng theo Role
 
 ### Admin
 
-- Email: `admin@laptopshop.com`
-- Password: (đã được seed với BCrypt hash)
+- Xem dashboard với biểu đồ thống kê
+- Quản lý tất cả tài khoản (Employee, Recruiter)
+- Xem thống kê số lượng job posting và application theo tháng
 
-## 🗄️ Cấu trúc Database
+### Recruiter (Nhà tuyển dụng)
 
-9 tables chính:
+- Đăng tin tuyển dụng
+- Quản lý các tin đã đăng (edit, delete, active/inactive)
+- Xem và quản lý hồ sơ ứng tuyển
+- Thay đổi trạng thái hồ sơ (Pending/Reviewing/Accepted/Rejected)
+- Quản lý thông tin công ty và chuyên môn (majors)
 
-- **Categories**: Danh mục sản phẩm
-- **Products**: Sản phẩm laptop
-- **ProductVariants**: Biến thể sản phẩm (CPU, RAM, Storage)
-- **ProductImages**: Hình ảnh sản phẩm
-- **Users**: Người dùng (Customer, Admin)
-- **Carts**: Giỏ hàng
-- **CartItems**: Chi tiết giỏ hàng
-- **Orders**: Đơn hàng
-- **OrderDetails**: Chi tiết đơn hàng
-- **Reviews**: Đánh giá sản phẩm
+### Employee (Người tìm việc)
 
-## 🏗️ Kiến trúc Project
+- Tìm kiếm và filter công việc (theo công ty, level, địa điểm, ngày đăng)
+- Xem chi tiết tin tuyển dụng
+- Quản lý CV (upload PDF, đặt tên, xóa)
+- Ứng tuyển công việc (chọn CV + cover letter)
+- Xem lịch sử các hồ sơ đã nộp
 
-```
-src/LaptopShopWeb/
-├── LaptopShopWeb/              # Presentation Layer (Razor Pages)
-├── LaptopShopWeb.BLL/          # Business Logic Layer (Services, DTOs)
-├── LaptopShopWeb.DAL/          # Data Access Layer (Repositories, EF Core)
-└── LaptopShopWeb.Entity/       # Domain Models (Entities)
-```
+## Thiết kế UI
 
-## 🐳 Docker Commands
+- Màu chủ đạo: Xanh lá (#10b981) và Trắng
+- Modern, clean design với gradient
+- Responsive layout
+- Icons từ Font Awesome
+- Smooth transitions và hover effects
+
+## Database Schema
+
+### Entities
+
+1. **User**: Email, Password, FullName, PhoneNumber, Role, CompanyId
+2. **Company**: Name, Description, Logo, Address, Website, EmployeeCount
+3. **Major**: Name, Description (many-to-many với Company)
+4. **CompanyMajor**: Junction table
+5. **JobPosting**: Title, Description, Requirements, Salary, Location, Level, Deadline, CompanyId
+6. **CV**: Name, FilePath, FileName, UserId
+7. **Application**: CoverLetter, Status, JobPostingId, UserId, CVId
+
+### Relationships
+
+- User (Recruiter) -> Company (many-to-one)
+- Company <-> Major (many-to-many through CompanyMajor)
+- Company -> JobPosting (one-to-many)
+- User (Employee) -> CV (one-to-many)
+- User (Employee) -> Application (one-to-many)
+- JobPosting -> Application (one-to-many)
+- CV -> Application (one-to-many)
+
+## Cách chạy dự án
+
+### 1. Khởi động PostgreSQL
 
 ```bash
-# Khởi động PostgreSQL
+cd docker
+docker-compose up -d
+```
+
+### 2. Tạo Migration và Update Database
+
+```bash
+cd src/RecruitmentOnlineWebsite/RecruitmentOnlineWebsite
+dotnet ef migrations add InitialCreate --project ../RecruitmentOnlineWebsite.DAL
+dotnet ef database update
+```
+
+### 3. Chạy ứng dụng
+
+```bash
+dotnet run
+```
+
+Truy cập: https://localhost:5001 hoặc http://localhost:5000
+
+## Tài khoản test (sau khi seed data)
+
+Bạn cần tạo tài khoản thủ công hoặc implement SeedData class để tạo:
+
+- Admin: admin@jobhub.com / Admin@123
+- Recruiter: recruiter@company.com / Recruiter@123
+- Employee: employee@example.com / Employee@123
+
+## Cấu trúc thư mục wwwroot
+
+- `/wwwroot/css/site.css`: Main stylesheet với green theme
+- `/wwwroot/js/site.js`: Client-side JavaScript
+- `/wwwroot/uploads/cvs/`: Thư mục lưu file CV (cần tạo)
+- `/wwwroot/uploads/logos/`: Thư mục lưu logo công ty (cần tạo)
+
+## Pages cần implement thêm
+
+Các pages sau cần được tạo để hoàn thiện:
+
+### Employee Pages
+
+- `/Employee/MyCVs.cshtml`: Quản lý CV
+- `/Employee/MyApplications.cshtml`: Xem hồ sơ đã nộp
+- `/Employee/ApplyJob.cshtml`: Form ứng tuyển
+- `/JobDetail.cshtml`: Chi tiết công việc
+
+### Recruiter Pages
+
+- `/Recruiter/Jobs.cshtml`: Danh sách job postings
+- `/Recruiter/CreateJob.cshtml`: Tạo job mới
+- `/Recruiter/EditJob.cshtml`: Sửa job
+- `/Recruiter/Applications.cshtml`: Danh sách applications
+- `/Recruiter/Company.cshtml`: Quản lý công ty
+
+### Admin Pages
+
+- `/Admin/Dashboard.cshtml`: Dashboard với charts
+- `/Admin/Users.cshtml`: Quản lý users
+
+## TODO
+
+- [ ] Implement file upload cho CV (PDF)
+- [ ] Implement file upload cho Company Logo
+- [ ] Tạo SeedData với sample data
+- [ ] Thêm validation chi tiết
+- [ ] Implement các pages còn thiếu
+- [ ] Thêm pagination cho danh sách
+- [ ] Implement search functionality
+- [ ] Add Chart.js cho admin dashboard
+- [ ] Error handling và logging
+- [ ] Unit tests
+
+## Các lệnh hữu ích
+
+### Entity Framework
+
+```bash
+# Tạo migration mới
+dotnet ef migrations add MigrationName --project RecruitmentOnlineWebsite.DAL
+
+# Update database
+dotnet ef database update
+
+# Remove last migration
+dotnet ef migrations remove --project RecruitmentOnlineWebsite.DAL
+
+# Drop database
+dotnet ef database drop
+```
+
+### Docker
+
+```bash
+# Start PostgreSQL
 docker-compose up -d
 
-# Dừng PostgreSQL
+# Stop PostgreSQL
 docker-compose down
 
-# Xóa volumes (reset database)
-docker-compose down -v
-
-# Xem logs
+# View logs
 docker-compose logs -f
+
+# Access PostgreSQL CLI
+docker exec -it recruitment-postgres psql -U postgres -d recruitmentdb
 ```
 
-## 📊 Migration Commands
+## Dependencies
 
-```bash
-# Update database
-dotnet ef database update --project ../LaptopShopWeb.DAL
+Tất cả dependencies đã được cấu hình trong các file .csproj:
 
-# Tạo migration mới
-dotnet ef migrations add MigrationName --project ../LaptopShopWeb.DAL
+- Entity Framework Core 9.0.0
+- Npgsql.EntityFrameworkCore.PostgreSQL 9.0.0
+- BCrypt.Net-Next 4.0.3
+- Chart.js 4.4.1 (cho admin charts)
 
-# Xóa migration cuối
-dotnet ef migrations remove --project ../LaptopShopWeb.DAL
-```
+## Notes
 
-## 🔧 Troubleshooting
-
-### Lỗi: Database connection failed
-
-```bash
-# Kiểm tra PostgreSQL đang chạy
-docker ps
-
-# Restart PostgreSQL
-cd docker
-docker-compose restart
-```
-
-### Lỗi: Port 5277 hoặc 7253 đã được sử dụng
-
-```bash
-# macOS/Linux: Kill process trên port
-lsof -ti:5277,7253 | xargs kill -9
-
-# Hoặc thay đổi port trong Properties/launchSettings.json
-```
-
-### Lỗi: Migration failed
-
-```bash
-# Xóa database và chạy lại
-docker-compose down -v
-docker-compose up -d
-sleep 5
-dotnet ef database update --project ../LaptopShopWeb.DAL
-```
-
-## 📈 Tiến độ hoàn thành: 100%
-
-- ✅ Project structure & Docker setup
-- ✅ Database design & Entity models (9 tables)
-- ✅ Repository Pattern & Unit of Work
-- ✅ Business Logic Layer (5 services, 12 DTOs)
-- ✅ Authentication & Authorization
-- ✅ Customer UI (11 pages)
-- ✅ Admin Dashboard (11 pages)
-- ✅ Shopping Cart & Checkout
-- ✅ Order Management
-- ✅ Bug fixes & Optimization
-
-## 📧 Liên hệ
-
-- GitHub: [@hang571589-web](https://github.com/hang571589-web)
-- Repository: [LaptopShopWeb](https://github.com/hang571589-web/ASPNET-VX23TTK13-tranthihang-LaptopShopWeb)
+- Sử dụng UTC time cho tất cả DateTime
+- Password được hash bằng BCrypt
+- Cookie authentication với sliding expiration 7 ngày
+- Soft delete pattern (IsDeleted flag)
+- Generic Repository và Unit of Work pattern
+- File uploads cần middleware để xử lý
 
 ---
 
-_Cập nhật: Tháng 12, 2025_
+**Developed with ❤️ by JobHub Team**
+**Last Updated: January 2026**
