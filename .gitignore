@@ -1,6 +1,7 @@
-# Exclude all markdown files except README.md at root
+# Exclude all markdown files except README.md at root and progress-report
 *.md
 !README.md
+!progress-report/*.md
 thesis/
 
 # Exclude shell scripts
