@@ -1,0 +1,10 @@
+# Exclude all markdown files except README.md at root
+*.md
+!README.md
+thesis/
+
+# Exclude shell scripts
+*.sh
+
+# macOS
+.DS_Store
